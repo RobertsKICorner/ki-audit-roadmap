@@ -5,132 +5,442 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KI-Audit Roadmap – Roberts KI Corner</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;0,900;1,400&family=Outfit:wght@300;400;500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;0,900&family=Outfit:wght@300;400;500;600;700&display=swap');
   :root {
     --copper: #C4956A; --copper-light: #D4A97A; --copper-dark: #A07550;
-    --dark: #1A1410; --dark-card: #2E2620;
+    --dark: #1A1410; --dark-mid: #241E18; --dark-card: #2E2620; --dark-input: #221C16;
     --text-dim: #9A8A78; --text-mid: #C8B89A; --white: #FDFAF5;
+    --red: #E88070; --yellow: #D4A97A; --green: #7DD4A0;
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: var(--dark); color: var(--white); font-family: 'Outfit', sans-serif; min-height: 100vh; }
-  .wrapper { max-width: 1100px; margin: 0 auto; padding: 48px 24px 80px; }
-  .header { text-align: center; margin-bottom: 56px; }
-  .header-tag { font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--copper); margin-bottom: 12px; }
-  .header h1 { font-family: 'Fraunces', serif; font-size: clamp(32px,5vw,52px); font-weight: 900; line-height: 1.1; margin-bottom: 12px; }
-  .header h1 span { color: var(--copper); }
-  .header p { font-size: 15px; color: var(--text-mid); max-width: 520px; margin: 0 auto; line-height: 1.6; }
-  .columns-label { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 20px; font-weight: 500; }
-  .columns-grid { display: flex; align-items: flex-end; gap: 12px; height: 420px; margin-bottom: 60px; }
-  .column { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; cursor: pointer; transition: transform 0.25s ease; }
-  .column:hover { transform: translateY(-4px); }
-  .column-inner { border-radius: 12px 12px 0 0; padding: 20px 16px; display: flex; flex-direction: column; justify-content: flex-end; position: relative; overflow: hidden; transition: filter 0.25s; }
-  .column:hover .column-inner { filter: brightness(1.12); }
-  .col-1 .column-inner { height: 100%; background: linear-gradient(170deg,#5a3e28,#3a2818); border: 1px solid rgba(196,149,106,0.25); }
-  .col-2 .column-inner { height: 82%; background: linear-gradient(170deg,#4a3020,#2e1e12); border: 1px solid rgba(196,149,106,0.2); }
-  .col-3 .column-inner { height: 68%; background: linear-gradient(170deg,#3a2818,#241610); border: 1px solid rgba(196,149,106,0.16); }
-  .col-4 .column-inner { height: 55%; background: linear-gradient(170deg,#2e2010,#1e1408); border: 1px solid rgba(196,149,106,0.12); }
-  .col-5 .column-inner { height: 40%; background: linear-gradient(170deg,#241810,#160e08); border: 1px solid rgba(196,149,106,0.10); }
-  .column-inner::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--copper),transparent); opacity:0.7; }
-  .column-number { font-family:'Fraunces',serif; font-size:11px; color:var(--copper); opacity:0.7; margin-bottom:8px; }
-  .column-icon { font-size:24px; margin-bottom:10px; }
-  .column-title { font-family:'Fraunces',serif; font-size:clamp(13px,1.6vw,16px); font-weight:700; color:var(--white); line-height:1.2; margin-bottom:6px; }
-  .col-1 .column-title { color:var(--copper-light); }
-  .column-subtitle { font-size:11px; color:var(--text-dim); line-height:1.4; }
-  .foundation-bar { background:linear-gradient(90deg,rgba(196,149,106,0.15),rgba(196,149,106,0.05)); border:1px solid rgba(196,149,106,0.2); border-top:none; border-radius:0 0 8px 8px; padding:8px 16px; font-size:11px; color:var(--copper); letter-spacing:0.12em; text-transform:uppercase; font-weight:600; text-align:center; }
-  .audit-tool { background:var(--dark-card); border:1px solid rgba(196,149,106,0.2); border-radius:16px; padding:32px; margin-bottom:24px; }
-  .tool-header { display:flex; align-items:center; gap:12px; margin-bottom:28px; }
-  .tool-icon { width:40px; height:40px; background:linear-gradient(135deg,var(--copper),var(--copper-dark)); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
-  .tool-header-text h2 { font-family:'Fraunces',serif; font-size:20px; font-weight:700; }
-  .tool-header-text p { font-size:13px; color:var(--text-dim); margin-top:2px; }
-  .layer-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px; }
-  .layer-tab { padding:6px 14px; border-radius:20px; font-size:12px; font-weight:500; cursor:pointer; border:1px solid rgba(196,149,106,0.2); background:transparent; color:var(--text-dim); transition:all 0.2s; font-family:'Outfit',sans-serif; }
-  .layer-tab:hover, .layer-tab.active { background:rgba(196,149,106,0.15); border-color:var(--copper); color:var(--copper-light); }
-  .questions-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:24px; }
-  @media(max-width:640px){.questions-grid{grid-template-columns:1fr;}.columns-grid{height:280px;}}
-  .question-card { background:rgba(196,149,106,0.05); border:1px solid rgba(196,149,106,0.12); border-radius:10px; padding:14px; cursor:pointer; transition:all 0.2s; position:relative; }
-  .question-card:hover { background:rgba(196,149,106,0.1); border-color:rgba(196,149,106,0.3); transform:translateY(-1px); }
-  .question-card.checked { background:rgba(196,149,106,0.12); border-color:var(--copper); }
-  .question-card.checked::after { content:'✓'; position:absolute; top:10px; right:12px; color:var(--copper); font-size:13px; font-weight:700; }
-  .q-category { font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--copper); opacity:0.7; margin-bottom:5px; font-weight:600; }
-  .q-text { font-size:13px; color:var(--text-mid); line-height:1.45; padding-right:20px; }
-  .question-card.checked .q-text { color:var(--white); }
-  .progress-row { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
-  .progress-bar-wrap { flex:1; height:6px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden; }
-  .progress-bar-fill { height:100%; background:linear-gradient(90deg,var(--copper-dark),var(--copper-light)); border-radius:3px; transition:width 0.4s ease; }
-  .progress-label { font-size:12px; color:var(--text-dim); white-space:nowrap; }
-  .notes-area { width:100%; background:rgba(255,255,255,0.03); border:1px solid rgba(196,149,106,0.15); border-radius:10px; padding:14px; color:var(--white); font-family:'Outfit',sans-serif; font-size:13px; line-height:1.6; resize:vertical; min-height:80px; outline:none; margin-bottom:16px; }
-  .notes-area::placeholder { color:var(--text-dim); }
-  .actions-row { display:flex; gap:10px; flex-wrap:wrap; }
-  .btn { padding:10px 20px; border-radius:8px; font-family:'Outfit',sans-serif; font-size:13px; font-weight:600; cursor:pointer; border:none; transition:all 0.2s; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--dark); color:var(--white); font-family:'Outfit',sans-serif; min-height:100vh; }
+  .wrapper { max-width:1000px; margin:0 auto; padding:48px 24px 80px; }
+
+  /* HEADER */
+  .header { text-align:center; margin-bottom:48px; }
+  .header-tag { font-size:11px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; color:var(--copper); margin-bottom:10px; }
+  .header h1 { font-family:'Fraunces',serif; font-size:clamp(28px,5vw,48px); font-weight:900; line-height:1.1; margin-bottom:10px; }
+  .header h1 span { color:var(--copper); }
+  .header p { font-size:14px; color:var(--text-mid); max-width:500px; margin:0 auto; line-height:1.6; }
+
+  /* PROGRESS BAR */
+  .global-progress { background:var(--dark-card); border:1px solid rgba(196,149,106,0.15); border-radius:12px; padding:20px 24px; margin-bottom:32px; }
+  .gp-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .gp-label { font-size:13px; color:var(--text-mid); font-weight:500; }
+  .gp-count { font-size:13px; color:var(--copper); font-weight:600; }
+  .gp-bar { height:6px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden; }
+  .gp-fill { height:100%; background:linear-gradient(90deg,var(--copper-dark),var(--copper-light)); border-radius:3px; transition:width 0.5s ease; }
+  .layer-dots { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .layer-dot { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--text-dim); }
+  .layer-dot-circle { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,0.1); transition:background 0.3s; flex-shrink:0; }
+  .layer-dot-circle.done { background:var(--green); }
+  .layer-dot-circle.partial { background:var(--yellow); }
+
+  /* LAYER NAV */
+  .layer-nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:28px; }
+  .layer-btn { padding:8px 16px; border-radius:20px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid rgba(196,149,106,0.2); background:transparent; color:var(--text-dim); transition:all 0.2s; font-family:'Outfit',sans-serif; display:flex; align-items:center; gap:6px; }
+  .layer-btn:hover { border-color:var(--copper); color:var(--copper-light); background:rgba(196,149,106,0.08); }
+  .layer-btn.active { background:rgba(196,149,106,0.15); border-color:var(--copper); color:var(--copper-light); }
+  .layer-btn .badge { background:rgba(196,149,106,0.2); color:var(--copper); border-radius:10px; padding:1px 7px; font-size:10px; }
+  .layer-btn.active .badge { background:var(--copper); color:var(--dark); }
+
+  /* LAYER HEADER */
+  .layer-header { margin-bottom:24px; padding:20px 24px; background:linear-gradient(135deg,rgba(196,149,106,0.08),rgba(196,149,106,0.02)); border:1px solid rgba(196,149,106,0.15); border-radius:12px; }
+  .lh-top { display:flex; align-items:center; gap:14px; margin-bottom:8px; }
+  .lh-icon { font-size:28px; }
+  .lh-title { font-family:'Fraunces',serif; font-size:22px; font-weight:900; color:var(--white); }
+  .lh-num { font-size:11px; color:var(--copper); opacity:0.7; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; }
+  .lh-desc { font-size:13px; color:var(--text-mid); line-height:1.6; }
+
+  /* QUESTION CARDS */
+  .questions-list { display:flex; flex-direction:column; gap:16px; }
+  .q-card { background:var(--dark-card); border:1px solid rgba(196,149,106,0.12); border-radius:12px; overflow:hidden; transition:border-color 0.2s; }
+  .q-card.answered { border-color:rgba(196,149,106,0.35); }
+  .q-card-header { padding:16px 20px; cursor:pointer; display:flex; align-items:flex-start; gap:12px; }
+  .q-card-header:hover { background:rgba(255,255,255,0.02); }
+  .q-status { width:22px; height:22px; border-radius:50%; border:2px solid rgba(196,149,106,0.3); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; transition:all 0.2s; font-size:11px; font-weight:700; }
+  .q-card.answered .q-status { border-color:var(--copper); background:rgba(196,149,106,0.15); color:var(--copper); }
+  .q-main { flex:1; }
+  .q-meta { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .q-cat { font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--copper); font-weight:600; opacity:0.8; }
+  .q-type-badge { font-size:10px; padding:2px 8px; border-radius:8px; font-weight:500; }
+  .q-type-badge.critical { background:rgba(232,128,112,0.12); color:var(--red); border:1px solid rgba(232,128,112,0.2); }
+  .q-type-badge.standard { background:rgba(196,149,106,0.1); color:var(--text-dim); border:1px solid rgba(196,149,106,0.15); }
+  .q-text { font-size:14px; color:var(--white); line-height:1.5; font-weight:500; }
+  .q-subtext { font-size:12px; color:var(--text-dim); margin-top:4px; line-height:1.5; }
+  .q-expand-icon { color:var(--text-dim); font-size:12px; transition:transform 0.2s; flex-shrink:0; margin-top:4px; }
+  .q-card.open .q-expand-icon { transform:rotate(180deg); }
+
+  .q-body { display:none; padding:0 20px 20px; border-top:1px solid rgba(196,149,106,0.08); }
+  .q-card.open .q-body { display:block; }
+  .q-body-inner { padding-top:16px; }
+
+  .q-options { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .q-opt { padding:6px 14px; border-radius:16px; font-size:12px; font-weight:500; cursor:pointer; border:1px solid rgba(196,149,106,0.2); background:transparent; color:var(--text-dim); transition:all 0.2s; font-family:'Outfit',sans-serif; }
+  .q-opt:hover { border-color:var(--copper); color:var(--copper-light); }
+  .q-opt.selected { background:rgba(196,149,106,0.15); border-color:var(--copper); color:var(--copper-light); font-weight:600; }
+  .q-opt.selected.red { background:rgba(232,128,112,0.15); border-color:var(--red); color:var(--red); }
+  .q-opt.selected.yellow { background:rgba(212,169,122,0.15); border-color:var(--yellow); color:var(--yellow); }
+  .q-opt.selected.green { background:rgba(125,212,160,0.15); border-color:var(--green); color:var(--green); }
+
+  .q-notes-label { font-size:11px; color:var(--text-dim); letter-spacing:0.08em; text-transform:uppercase; font-weight:600; margin-bottom:6px; }
+  .q-notes { width:100%; background:var(--dark-input); border:1px solid rgba(196,149,106,0.15); border-radius:8px; padding:12px; color:var(--white); font-family:'Outfit',sans-serif; font-size:13px; line-height:1.6; resize:vertical; min-height:70px; outline:none; transition:border-color 0.2s; }
+  .q-notes:focus { border-color:rgba(196,149,106,0.4); }
+  .q-notes::placeholder { color:var(--text-dim); font-size:12px; }
+
+  /* BOTTOM ACTIONS */
+  .bottom-bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:32px; padding-top:24px; border-top:1px solid rgba(196,149,106,0.1); }
+  .btn { padding:11px 22px; border-radius:9px; font-family:'Outfit',sans-serif; font-size:13px; font-weight:600; cursor:pointer; border:none; transition:all 0.2s; }
   .btn-primary { background:linear-gradient(135deg,var(--copper),var(--copper-dark)); color:var(--dark); }
   .btn-primary:hover { filter:brightness(1.1); transform:translateY(-1px); }
-  .btn-secondary { background:transparent; border:1px solid rgba(196,149,106,0.3); color:var(--text-mid); }
+  .btn-secondary { background:transparent; border:1px solid rgba(196,149,106,0.25); color:var(--text-mid); }
   .btn-secondary:hover { border-color:var(--copper); color:var(--copper-light); }
-  .score-card { display:none; background:linear-gradient(135deg,rgba(196,149,106,0.1),rgba(196,149,106,0.03)); border:1px solid rgba(196,149,106,0.3); border-radius:12px; padding:20px; margin-top:16px; }
-  .score-card.visible { display:block; }
-  .score-title { font-family:'Fraunces',serif; font-size:16px; color:var(--copper-light); margin-bottom:12px; }
-  .score-items { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
-  .score-badge { padding:4px 12px; border-radius:12px; font-size:12px; font-weight:500; }
-  .score-badge.red { background:rgba(200,80,60,0.15); color:#E88070; border:1px solid rgba(200,80,60,0.2); }
-  .score-badge.yellow { background:rgba(196,149,106,0.15); color:var(--copper-light); border:1px solid rgba(196,149,106,0.25); }
-  .score-badge.green { background:rgba(80,160,100,0.12); color:#7DD4A0; border:1px solid rgba(80,160,100,0.2); }
+  .btn-nav { background:rgba(196,149,106,0.08); border:1px solid rgba(196,149,106,0.2); color:var(--copper-light); margin-left:auto; }
+  .btn-nav:hover { background:rgba(196,149,106,0.15); }
+
+  /* REPORT */
+  .report-section { display:none; margin-top:32px; }
+  .report-section.visible { display:block; }
+  .report-title { font-family:'Fraunces',serif; font-size:24px; font-weight:900; margin-bottom:24px; color:var(--white); }
+  .report-title span { color:var(--copper); }
+  .report-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:24px; }
+  @media(max-width:600px){.report-grid{grid-template-columns:1fr;}}
+  .report-card { background:var(--dark-card); border-radius:12px; padding:18px; border:1px solid rgba(196,149,106,0.12); }
+  .rc-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .rc-name { font-size:13px; font-weight:600; color:var(--white); }
+  .rc-score { font-family:'Fraunces',serif; font-size:22px; font-weight:900; }
+  .rc-score.red { color:var(--red); }
+  .rc-score.yellow { color:var(--yellow); }
+  .rc-score.green { color:var(--green); }
+  .rc-bar-wrap { height:4px; background:rgba(255,255,255,0.06); border-radius:2px; overflow:hidden; margin-bottom:10px; }
+  .rc-bar-fill { height:100%; border-radius:2px; }
+  .rc-bar-fill.red { background:var(--red); }
+  .rc-bar-fill.yellow { background:var(--yellow); }
+  .rc-bar-fill.green { background:var(--green); }
+  .rc-issues { font-size:12px; color:var(--text-dim); line-height:1.5; }
+  .rc-issues span { color:var(--red); }
+
+  .report-highlights { background:var(--dark-card); border:1px solid rgba(196,149,106,0.2); border-radius:12px; padding:20px; margin-bottom:16px; }
+  .rh-title { font-size:13px; font-weight:600; color:var(--copper-light); margin-bottom:12px; letter-spacing:0.05em; text-transform:uppercase; }
+  .rh-item { font-size:13px; color:var(--text-mid); line-height:1.6; padding:8px 0; border-bottom:1px solid rgba(196,149,106,0.06); }
+  .rh-item:last-child { border-bottom:none; padding-bottom:0; }
+  .rh-item strong { color:var(--white); }
+
   .footer { text-align:center; margin-top:48px; font-size:11px; color:var(--text-dim); letter-spacing:0.1em; }
   .footer span { color:var(--copper); }
 </style>
 </head>
 <body>
 <div class="wrapper">
+
   <div class="header">
-    <div class="header-tag">Roberts KI Corner · Engineering Audit Framework</div>
+    <div class="header-tag">Roberts KI Corner · Engineering Audit Framework v2.0</div>
     <h1>KI-Audit <span>Roadmap</span></h1>
-    <p>Fünf-Schichten-Modell zur Bewertung der KI-Reife eines Engineering-Teams — von Fundament bis Tool-Layer.</p>
+    <p>Tiefes Assessment der KI-Reife eines Engineering-Teams — von Wissensbasis bis Governance.</p>
   </div>
-  <div class="columns-label">Architektur-Schichten · Fundament → Tool-Layer</div>
-  <div class="columns-grid">
-    <div class="column col-1"><div class="column-inner"><div class="column-number">Layer 01</div><div class="column-icon">🏛️</div><div class="column-title">Wissensbasis</div><div class="column-subtitle">Dokumentation, interne Daten, Unternehmenskontext</div></div><div class="foundation-bar">Fundament</div></div>
-    <div class="column col-2"><div class="column-inner"><div class="column-number">Layer 02</div><div class="column-icon">🗂️</div><div class="column-title">Datenformate & Accessibility</div><div class="column-subtitle">Strukturierung, Retrieval, RAG-Readiness</div></div></div>
-    <div class="column col-3"><div class="column-inner"><div class="column-number">Layer 03</div><div class="column-icon">🧠</div><div class="column-title">LLM-Modelle</div><div class="column-subtitle">Modellwahl, Einsatzszenarien, Kostenstruktur</div></div></div>
-    <div class="column col-4"><div class="column-inner"><div class="column-number">Layer 04</div><div class="column-icon">🔧</div><div class="column-title">Tools, MCPs & Permissions</div><div class="column-subtitle">Integrationen, Zugriffsrechte, Sicherheit</div></div></div>
-    <div class="column col-5"><div class="column-inner"><div class="column-number">Layer 05</div><div class="column-icon">⚡</div><div class="column-title">CLIs & Automation</div><div class="column-subtitle">Developer-Workflows, Pipelines, Agents</div></div></div>
-  </div>
-  <div class="audit-tool">
-    <div class="tool-header"><div class="tool-icon">🔍</div><div class="tool-header-text"><h2>Audit-Fragebogen</h2><p>Hake ab, was im Team bereits vorhanden ist — erhalte am Ende eine Gap-Analyse.</p></div></div>
-    <div class="layer-tabs">
-      <button class="layer-tab active" onclick="showLayer(0)">🏛️ Wissensbasis</button>
-      <button class="layer-tab" onclick="showLayer(1)">🗂️ Datenformate</button>
-      <button class="layer-tab" onclick="showLayer(2)">🧠 LLM-Modelle</button>
-      <button class="layer-tab" onclick="showLayer(3)">🔧 Tools & Perms</button>
-      <button class="layer-tab" onclick="showLayer(4)">⚡ CLIs & Agents</button>
+
+  <div class="global-progress">
+    <div class="gp-top">
+      <span class="gp-label">Audit-Fortschritt</span>
+      <span class="gp-count" id="gpCount">0 / 42 Fragen beantwortet</span>
     </div>
-    <div class="progress-row"><div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div><div class="progress-label" id="progressLabel">0 / 30 erledigt</div></div>
-    <div class="questions-grid" id="questionsGrid"></div>
-    <textarea class="notes-area" id="auditNotes" placeholder="Notizen zum Team / zur Session (z.B. besondere Stärken, red flags, Follow-up-Punkte)…"></textarea>
-    <div class="actions-row">
-      <button class="btn btn-primary" onclick="generateReport()">Gap-Analyse generieren</button>
-      <button class="btn btn-secondary" onclick="resetAll()">Reset</button>
-      <button class="btn btn-secondary" onclick="exportAudit()">Export als Text</button>
-    </div>
-    <div class="score-card" id="scoreCard"></div>
+    <div class="gp-bar"><div class="gp-fill" id="gpFill" style="width:0%"></div></div>
+    <div class="layer-dots" id="layerDots"></div>
   </div>
-  <div class="footer">Roberts KI Corner · <span>KI-Audit Framework v1.0</span> · Engineering Team Assessment</div>
+
+  <div class="layer-nav" id="layerNav"></div>
+  <div id="layerContent"></div>
+
+  <div class="bottom-bar">
+    <button class="btn btn-primary" onclick="generateReport()">📊 Gap-Analyse generieren</button>
+    <button class="btn btn-secondary" onclick="exportAudit()">⬇ Export als Text</button>
+    <button class="btn btn-secondary" onclick="resetAll()">↺ Reset</button>
+    <button class="btn btn-nav" id="nextBtn" onclick="nextLayer()">Nächster Layer →</button>
+  </div>
+
+  <div class="report-section" id="reportSection"></div>
+
+  <div class="footer">Roberts KI Corner · <span>KI-Audit Framework v2.0</span></div>
 </div>
+
 <script>
-const layers=[
-  {name:"Wissensbasis",questions:[{cat:"Dokumentation",text:"Gibt es eine zentrale, durchsuchbare Wissensbasis (Notion, Confluence, etc.)?"},{cat:"Aktualität",text:"Wird die Doku aktiv gepflegt und ist sie auf aktuellem Stand?"},{cat:"Scope",text:"Sind Prozesse, Produkte und interne Entscheidungen dokumentiert?"},{cat:"Team-Wissen",text:"Existiert ein Onboarding-Dokument oder Runbook für neue Teammitglieder?"},{cat:"Ownership",text:"Gibt es klare Verantwortlichkeiten für Wissenspflege?"},{cat:"KI-Readiness",text:"Ist die Wissensbasis so strukturiert, dass ein LLM sie nutzen könnte?"}]},
-  {name:"Datenformate",questions:[{cat:"Formate",text:"Liegen Daten primär in maschinenlesbaren Formaten vor (JSON, Markdown, CSV)?"},{cat:"Retrieval",text:"Ist ein Embedding/Vektorspeicher vorhanden oder geplant (RAG)?"},{cat:"Metadaten",text:"Haben Dokumente Metadaten (Datum, Autor, Kategorie, Version)?"},{cat:"Zugriff",text:"Kann ein KI-System programmatisch auf Dokumente zugreifen (API / MCP)?"},{cat:"Qualität",text:"Wurden Daten bereinigt — keine Duplikate, veralteten PDFs, Chaos-Ordner?"},{cat:"Chunking",text:"Gibt es eine Strategie für sinnvolles Chunking bei langen Dokumenten?"}]},
-  {name:"LLM-Modelle",questions:[{cat:"Modellwahl",text:"Ist das eingesetzte Modell bewusst gewählt und passend zum Use-Case?"},{cat:"Kosten",text:"Versteht das Team die Kostenstruktur (Token-Pricing, Caching, Batching)?"},{cat:"Prompting",text:"Werden System-Prompts aktiv gepflegt und versioniert?"},{cat:"Evaluation",text:"Gibt es eine Methode, Modell-Output zu bewerten (Evals, A/B-Tests)?"},{cat:"Fallback",text:"Gibt es eine Fallback-Strategie bei Modellausfällen oder Rate-Limits?"},{cat:"Fine-tuning",text:"Wurde Fine-tuning evaluiert — und falls nein, aktiv verworfen?"}]},
-  {name:"Tools & Perms",questions:[{cat:"MCP",text:"Werden MCP-Server oder Tool-Integrationen aktiv genutzt?"},{cat:"Permissions",text:"Sind Tool-Zugriffe granular geregelt (least-privilege Prinzip)?"},{cat:"Sicherheit",text:"Gibt es klare Regeln, welche Daten an externe LLM-APIs gesendet werden?"},{cat:"Audit-Log",text:"Werden KI-Aktionen geloggt und sind nachvollziehbar?"},{cat:"Integrationen",text:"Sind bestehende Developer-Tools (GitHub, Jira, Slack) an die KI angebunden?"},{cat:"Testing",text:"Werden neue Tool-Integrationen vor Deployment getestet?"}]},
-  {name:"CLIs & Agents",questions:[{cat:"CLI-Nutzung",text:"Verwenden Entwickler KI-CLIs aktiv im daily workflow (Claude Code, Cursor etc.)?"},{cat:"Agenten",text:"Gibt es laufende oder geplante KI-Agenten für repetitive Aufgaben?"},{cat:"Pipelines",text:"Sind KI-Schritte in CI/CD-Pipelines integriert?"},{cat:"Human-in-Loop",text:"Gibt es definierte Checkpoints, wo ein Mensch den Agenten-Output prüft?"},{cat:"Monitoring",text:"Werden Agenten auf Fehler, Halluzinationen und Kosten überwacht?"},{cat:"Skalierung",text:"Ist die Architektur so designt, dass Agenten-Kapazität skaliert werden kann?"}]}
+const layers = [
+  {
+    id:0, icon:"🏛️", name:"Wissensbasis", num:"Layer 01",
+    desc:"Bewertet, ob das organisationale Wissen strukturiert, aktuell und als Grundlage für KI-Systeme nutzbar ist.",
+    questions:[
+      {cat:"Dokumentation", type:"critical", text:"Wo lebt das Wissen des Teams aktuell?", sub:"Notion, Confluence, Google Docs, Köpfe der Mitarbeiter — oder irgendwo dazwischen?", opts:["Zentral & strukturiert","Teilweise strukturiert","Verteilt & chaotisch","Kaum dokumentiert"], placeholder:"Welche Tools werden genutzt? Wie aktuell ist die Doku? Wer pflegt sie?"},
+      {cat:"Ownership", type:"standard", text:"Wer ist verantwortlich dafür, dass Wissen aktuell bleibt?", sub:"Gibt es dedizierte Rollen, Prozesse oder läuft es informell?", opts:["Klare Ownership","Informelle Verantwortung","Niemand wirklich","Unklar"], placeholder:"Beschreibe den Prozess — wie werden Änderungen dokumentiert?"},
+      {cat:"Onboarding", type:"standard", text:"Wie lange braucht ein neuer Engineer, um produktiv zu sein?", sub:"Ein Proxy für die Qualität der Wissensbasis.", opts:["<1 Woche","1–2 Wochen","1 Monat","Mehrere Monate"], placeholder:"Was fehlt beim Onboarding? Wo entstehen Reibungspunkte?"},
+      {cat:"KI-Readiness", type:"critical", text:"Könnte ein LLM heute auf eure Wissensbasis zugreifen und sinnvolle Antworten geben?", sub:"Hypothetische Frage — zeigt, wie KI-ready die Infra ist.", opts:["Ja, sofort","Mit Aufwand möglich","Kaum — zu unstrukturiert","Nein"], placeholder:"Was wäre der größte Blocker? Was müsste zuerst passieren?"},
+      {cat:"Aktualität", type:"standard", text:"Wie alt sind die ältesten, noch aktiv genutzten Dokumente?", sub:"Veraltetes Wissen ist oft schlimmer als kein Wissen.", opts:["<3 Monate","3–12 Monate","1–3 Jahre","Unklar / sehr alt"], placeholder:"Gibt es 'Zombie-Dokumente' die niemand anfasst aber alle referenzieren?"},
+      {cat:"Sprache & Format", type:"standard", text:"In welchen Formaten liegt das Wissen vor?", sub:"Freitext, strukturierte Daten, Videos, Diagrams — je mehr Formate, desto komplexer das Retrieval.", opts:["Hauptsächlich Text/Markdown","Mix aus Formaten","Viele PDFs & Binärdateien","Alles wild gemischt"], placeholder:"Welche Formate dominieren? Gibt es viele gescannte Dokumente oder alte Word-Files?"},
+    ]
+  },
+  {
+    id:1, icon:"🗂️", name:"Daten & Retrieval", num:"Layer 02",
+    desc:"Prüft, ob Daten so strukturiert sind, dass KI-Systeme sie zuverlässig finden, verstehen und nutzen können.",
+    questions:[
+      {cat:"Datenstruktur", type:"critical", text:"Wie gut sind eure Daten für maschinelles Lesen aufbereitet?", sub:"JSON, Markdown, CSV vs. PDFs, Word-Docs, Screenshots.", opts:["Sehr gut strukturiert","Teilweise strukturiert","Eher unstrukturiert","Kaum maschinenlesbar"], placeholder:"Welche Datenquellen gibt es? Wie sind sie aufgebaut?"},
+      {cat:"Metadaten", type:"standard", text:"Haben Dokumente und Datenpunkte sinnvolle Metadaten?", sub:"Autor, Datum, Version, Kategorie, Tags — das ist die Grundlage für gutes Retrieval.", opts:["Systematisch vorhanden","Teilweise vorhanden","Kaum vorhanden","Nicht vorhanden"], placeholder:"Wie werden Dokumente getaggt? Gibt es ein einheitliches Schema?"},
+      {cat:"RAG & Retrieval", type:"critical", text:"Gibt es eine Retrieval-Strategie (RAG, Vektorsuche, Embeddings)?", sub:"Oder wird einfach alles in den Kontext geladen — was bei Skalierung nicht funktioniert.", opts:["RAG produktiv im Einsatz","In Entwicklung/Testing","Geplant, noch nicht umgesetzt","Kein Konzept"], placeholder:"Welcher Vektorspeicher? Welche Embedding-Modelle? Chunking-Strategie?"},
+      {cat:"Datenqualität", type:"standard", text:"Wie hoch schätzt ihr die 'Verschmutzung' eurer Daten ein?", sub:"Duplikate, veraltete Einträge, widersprüchliche Infos — LLMs amplifizieren schlechte Daten.", opts:["Sehr sauber","Akzeptable Qualität","Viele Altlasten","Kritisch verschmutzt"], placeholder:"Wo liegen die größten Datenqualitäts-Probleme?"},
+      {cat:"Datenzugriff", type:"standard", text:"Können KI-Systeme programmatisch auf eure Daten zugreifen?", sub:"API, MCP, direkte DB-Anbindung — oder muss ein Mensch Daten manuell bereitstellen?", opts:["Vollständig via API/MCP","Teilweise automatisiert","Hauptsächlich manuell","Kein programmatischer Zugriff"], placeholder:"Welche Schnittstellen existieren? Wo sind die Engpässe?"},
+      {cat:"Chunking & Context", type:"standard", text:"Wie wird mit langen Dokumenten umgegangen?", sub:"Naive Übergabe ganzer Dokumente vs. intelligentes Chunking mit Context-Preservation.", opts:["Durchdachte Chunking-Strategie","Einfaches Chunking","Ganze Dokumente rein","Kein Konzept"], placeholder:"Wie groß sind die Chunks? Gibt es Overlap? Wie wird Kontext erhalten?"},
+    ]
+  },
+  {
+    id:2, icon:"🧠", name:"LLM-Strategie", num:"Layer 03",
+    desc:"Bewertet, ob Modellwahl, Prompting und Evaluation strategisch und kosteneffizient erfolgen.",
+    questions:[
+      {cat:"Modellportfolio", type:"critical", text:"Welche LLMs setzt ihr ein — und warum genau diese?", sub:"Bewusste Wahl vs. 'wir nehmen GPT-4 weil alle GPT-4 nehmen'.", opts:["Bewusst gewählt & dokumentiert","Pragmatisch gewählt","Hauptsächlich Default-Wahl","Kein klares Konzept"], placeholder:"Welche Modelle (inkl. Versionen)? Für welche Use-Cases? Was waren die Entscheidungskriterien?"},
+      {cat:"Prompt-Engineering", type:"standard", text:"Wie werden System-Prompts entwickelt, versioniert und deployed?", sub:"Ad-hoc im Code vs. strukturierter Prompt-Engineering-Prozess.", opts:["Versioniert & reviewed","Teilweise versioniert","Direkt im Code","Keine Struktur"], placeholder:"Wo liegen Prompts? Wer darf sie ändern? Gibt es ein Review-Prozess?"},
+      {cat:"Evaluation", type:"critical", text:"Wie misst ihr, ob eure LLM-Outputs gut sind?", sub:"Evals sind der unterschätzte Teil — ohne sie weißt du nicht ob du verbesserst oder verschlechterst.", opts:["Systematische Evals vorhanden","Manuelle Stichproben","User-Feedback als Proxy","Keine Messung"], placeholder:"Welche Eval-Frameworks? Welche Metriken? Wie oft läuft das?"},
+      {cat:"Kostenmanagement", type:"standard", text:"Versteht das Team die Kostenstruktur und optimiert aktiv?", sub:"Token-Pricing, Prompt-Caching, Batching, Modell-Tiering — das kann Kosten um 80% reduzieren.", opts:["Aktiv optimiert","Grundlegendes Verständnis","Kaum Bewusstsein","Kosten unkontrolliert"], placeholder:"Wie hoch sind die monatlichen LLM-Kosten? Gibt es Budget-Alerts? Wird gecacht?"},
+      {cat:"Modell-Governance", type:"standard", text:"Wie wird entschieden, wenn ein neues Modell rauskommt?", sub:"Klarer Evaluationsprozess vs. spontane Adoption oder ignorieren.", opts:["Klarer Evaluationsprozess","Fall-by-Fall Entscheidung","Meist ignoriert","Keine Governance"], placeholder:"Wer entscheidet über Modellwechsel? Wie wird getestet vor dem Wechsel?"},
+      {cat:"Fine-tuning & RAG", type:"standard", text:"Wurde Fine-tuning evaluiert — und was war das Ergebnis?", sub:"Viele Teams fine-tunen reflexartig. Oft ist besseres Prompting + RAG die richtige Antwort.", opts:["Fine-tuning produktiv im Einsatz","Evaluiert, aber verworfen","Geplant","Nie diskutiert"], placeholder:"Für welche Use-Cases wurde Fine-tuning erwogen? Was war der Outcome?"},
+    ]
+  },
+  {
+    id:3, icon:"🔧", name:"Tools, MCPs & Agents", num:"Layer 04",
+    desc:"Bewertet wie KI-Tools, Multi-Agent-Systeme und Integrationen aufgebaut, gesichert und überwacht werden.",
+    questions:[
+      {cat:"Tool-Ökosystem", type:"standard", text:"Welche KI-Tools sind im Developer-Alltag aktiv im Einsatz?", sub:"Claude Code, Cursor, Copilot, Windsurf — und wie tief ist die Adoption?", opts:["Breite Adoption >70% Team","Teilweise ~30-70%","Einzelne Pioniere","Kaum / keine"], placeholder:"Welche Tools konkret? Wie oft genutzt? Was sind die beliebtesten Use-Cases?"},
+      {cat:"MCP & Integrationen", type:"standard", text:"Werden MCP-Server oder Tool-Integrationen für LLM-Zugriffe genutzt?", sub:"GitHub, Jira, Slack, interne APIs als MCP-Tools — erweitert LLM-Kapazitäten massiv.", opts:["Produktiv im Einsatz","In Entwicklung","Geplant","Nicht bekannt / nicht genutzt"], placeholder:"Welche MCPs? Was können die Agents damit tun? Wer hat gebaut?"},
+      {cat:"Multi-Agent-Architektur", type:"critical", text:"Gibt es Multi-Agent-Setups — und wie sind sie orchestriert?", sub:"Einfache Chains vs. komplexe Orchestration mit Subagenten, parallelen Ausführungen, Feedback-Loops.", opts:["Komplexe Multi-Agent-Systeme","Einfache Agent-Chains","Einzelne Agenten","Kein Einsatz"], placeholder:"Welche Orchestrierungs-Frameworks? LangGraph, AutoGen, eigene Implementierung? Wie kommunizieren Agents?"},
+      {cat:"Agent-Use-Cases", type:"critical", text:"Für welche konkreten Aufgaben werden Agenten eingesetzt?", sub:"Code-Review, Dokumentation, Testing, Monitoring, Customer Support — was ist im Einsatz?", opts:["Viele produktive Use-Cases","Einige im Einsatz","Hauptsächlich Experimente","Keine Agenten"], placeholder:"Liste die konkreten Use-Cases. Was funktioniert gut? Was ist gefloppt?"},
+      {cat:"Permissions & Scoping", type:"critical", text:"Welche Berechtigungen haben Agenten — und wer hat das entschieden?", sub:"Least-privilege ist das Prinzip. Agenten mit zu vielen Rechten sind ein Sicherheitsrisiko.", opts:["Granular & dokumentiert","Grob eingeschränkt","Breite Berechtigungen","Keine Berechtigungskonzepte"], placeholder:"Welche Aktionen können Agenten ausführen? Gibt es Whitelists? Wer reviewed das?"},
+      {cat:"Human-in-the-Loop", type:"standard", text:"Wann greift ein Mensch in Agenten-Workflows ein?", sub:"Vollautomatisch vs. klare Checkpoints bei kritischen Aktionen.", opts:["Klare definierte Checkpoints","Fallweise manuell","Nur bei Fehlern","Kaum / keine Oversight"], placeholder:"Für welche Aktionen ist menschliche Freigabe required? Wie ist das technisch umgesetzt?"},
+    ]
+  },
+  {
+    id:4, icon:"🛡️", name:"Datenschutz & Security", num:"Layer 05",
+    desc:"Bewertet DSGVO-Compliance, Datenresidenz, Security-Maßnahmen und den Umgang mit sensitiven Daten.",
+    questions:[
+      {cat:"Datenresidenz", type:"critical", text:"Wo laufen eure LLM-Calls — und welche Daten gehen nach außen?", sub:"EU-Server, US-Server, on-premise — besonders relevant für DSGVO und Enterprise-Kunden.", opts:["Alles EU-basiert / on-prem","Mix aus EU und US","Hauptsächlich US-Provider","Unklar / nicht analysiert"], placeholder:"Welche Provider? Welche Regionen? Gibt es Data Processing Agreements?"},
+      {cat:"DSGVO & Compliance", type:"critical", text:"Wie ist der DSGVO-Status eurer KI-Implementierungen?", sub:"Data Processing Agreements, keine Trainingsdaten-Nutzung, Recht auf Löschung.", opts:["DSGVO-compliant mit DPAs","In Arbeit","Teilweise adressiert","Nicht analysiert"], placeholder:"Mit welchen Providern gibt es DPAs? Was sind die größten Compliance-Risiken?"},
+      {cat:"Sensitive Daten", type:"critical", text:"Welche sensitiven Daten landen in LLM-Prompts?", sub:"PII, Geschäftsgeheimnisse, Kundendaten — das wird oft unterschätzt.", opts:["Klare Data-Classification","Grobe Richtlinien","Kaum Bewusstsein","Keine Kontrolle"], placeholder:"Welche Datenkategorien gehen in Prompts? Gibt es Anonymisierung oder Masking?"},
+      {cat:"Prompt Injection", type:"standard", text:"Wie schützt ihr euch gegen Prompt Injection und Jailbreaking?", sub:"Besonders kritisch wenn Agenten externe Daten verarbeiten oder mit User-Input arbeiten.", opts:["Aktive Gegenmaßnahmen","Bewusstsein vorhanden","Teilweise adressiert","Kein Schutz"], placeholder:"Welche Maßnahmen konkret? Input-Validation, Output-Filtering, Sandboxing?"},
+      {cat:"Audit & Logging", type:"standard", text:"Werden LLM-Calls und Agenten-Aktionen geloggt und auditiert?", sub:"Bei Incidents musst du nachvollziehen können, was passiert ist.", opts:["Vollständiges Logging","Teilweises Logging","Basis-Logging","Kein Logging"], placeholder:"Was wird geloggt? Wie lange aufbewahrt? Wer hat Zugriff auf Logs?"},
+      {cat:"Incident Response", type:"standard", text:"Gibt es einen Plan für KI-bezogene Sicherheitsvorfälle?", sub:"Halluzination führt zu falschen Entscheidungen, Prompt Injection exfiltriert Daten — was dann?", opts:["Dokumentierter IR-Plan","Informeller Plan","Kein spezifischer KI-Plan","Kein Plan"], placeholder:"Was wäre der Prozess bei einem KI-Incident? Wer wird informiert?"},
+    ]
+  },
+  {
+    id:5, icon:"⚡", name:"Pipelines & Governance", num:"Layer 06",
+    desc:"Bewertet CI/CD-Integration, Monitoring, Kostenüberwachung und organisationale KI-Governance.",
+    questions:[
+      {cat:"CI/CD Integration", type:"standard", text:"Sind KI-Schritte in eure Build- und Deployment-Pipelines integriert?", sub:"Automatische Code-Reviews, Test-Generierung, Dokumentations-Updates als Pipeline-Schritte.", opts:["Tief integriert","Teilweise integriert","Experimentell","Keine Integration"], placeholder:"Welche Pipeline-Schritte sind KI-gestützt? Welche Tools?"},
+      {cat:"Monitoring & Alerting", type:"critical", text:"Wie wird die Performance von KI-Systemen in Production überwacht?", sub:"Latenz, Fehlerrate, Halluzinations-Rate, Kosten-Anomalien — wer merkt wenn etwas kaputt geht?", opts:["Umfassendes Monitoring","Basis-Monitoring","Nur reaktives Monitoring","Kein Monitoring"], placeholder:"Welche Metriken werden getrackt? Welche Alerting-Schwellen? Welche Tools?"},
+      {cat:"Kostencontrolling", type:"standard", text:"Gibt es Budget-Limits und Anomalie-Erkennung für LLM-Kosten?", sub:"Ein Bug kann über Nacht tausende von Dollar kosten — ohne Alerts merkt man es erst am Monatsende.", opts:["Budget-Alerts aktiv","Manuelle Kontrolle","Nachträgliche Kontrolle","Kein Controlling"], placeholder:"Welche monatlichen Kosten? Gibt es automatische Limits? Wer bekommt Alerts?"},
+      {cat:"KI-Strategie", type:"critical", text:"Gibt es eine dokumentierte KI-Strategie auf Team- oder Unternehmensebene?", sub:"Ad-hoc Experimente vs. gezielte KI-Investitionen mit klaren Erfolgskriterien.", opts:["Klare Strategie vorhanden","Informelle Richtung","Reine Experimentation","Keine Strategie"], placeholder:"Was sind die strategischen KI-Prioritäten? Wer treibt das? Was sind die KPIs?"},
+      {cat:"Team-Kompetenz", type:"standard", text:"Wie schätzt du den KI-Reifegrad des Teams insgesamt ein?", sub:"Wo liegen die größten Kompetenzlücken — und wie wird daran gearbeitet?", opts:["High — breite Expertise","Medium — solide Grundlagen","Low — einzelne Experten","Sehr niedrig"], placeholder:"Was sind die größten Lücken? Gibt es Training-Initiativen? Wer sind die internen Champions?"},
+      {cat:"Buy vs. Build", type:"standard", text:"Wie trifft das Team Build-vs-Buy-Entscheidungen bei KI-Komponenten?", sub:"Eigene Embeddings vs. OpenAI, eigene Agenten vs. LangChain — das prägt die langfristige Architektur.", opts:["Klarer Entscheidungsrahmen","Fall-by-Fall","Meistens Buy","Meistens Build"], placeholder:"Was wurde gebaut, was zugekauft? Was waren die Treiber der Entscheidung?"},
+    ]
+  }
 ];
-let currentLayer=0,checked={};
-function showLayer(idx){currentLayer=idx;document.querySelectorAll('.layer-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));renderQuestions();}
-function renderQuestions(){const grid=document.getElementById('questionsGrid');const qs=layers[currentLayer].questions;grid.innerHTML=qs.map((q,i)=>{const key=`${currentLayer}-${i}`;const isChecked=!!checked[key];return`<div class="question-card ${isChecked?'checked':''}" onclick="toggleQ('${key}',this)"><div class="q-category">${q.cat}</div><div class="q-text">${q.text}</div></div>`;}).join('');updateProgress();}
-function toggleQ(key,el){checked[key]=!checked[key];el.classList.toggle('checked',checked[key]);updateProgress();}
-function updateProgress(){const total=layers.reduce((s,l)=>s+l.questions.length,0);const done=Object.values(checked).filter(Boolean).length;document.getElementById('progressFill').style.width=`${(done/total)*100}%`;document.getElementById('progressLabel').textContent=`${done} / ${total} abgehakt`;}
-function generateReport(){const sc=document.getElementById('scoreCard');const results=layers.map((l,li)=>{const total=l.questions.length;const done=l.questions.filter((_,qi)=>checked[`${li}-${qi}`]).length;const pct=Math.round((done/total)*100);const status=pct>=80?'green':pct>=50?'yellow':'red';const emoji=pct>=80?'✅':pct>=50?'⚠️':'🔴';return{name:l.name,pct,status,emoji};});const gaps=results.filter(r=>r.status!=='green');const strong=results.filter(r=>r.status==='green');let html=`<div class="score-title">📊 Gap-Analyse — Audit-Ergebnis</div><div class="score-items">${results.map(r=>`<span class="score-badge ${r.status}">${r.emoji} ${r.name}: ${r.pct}%</span>`).join('')}</div>`;if(gaps.length)html+=`<p style="font-size:13px;color:var(--text-mid);margin-top:14px;line-height:1.6;"><strong style="color:var(--copper-light)">Top-Handlungsfelder:</strong><br>${gaps.map(g=>`→ <strong>${g.name}</strong> (${g.pct}%) — tieferes Assessment empfohlen`).join('<br>')}</p>`;if(strong.length)html+=`<p style="font-size:13px;color:var(--text-mid);margin-top:10px;"><strong style="color:#7DD4A0">Stärken:</strong> ${strong.map(g=>g.name).join(' · ')}</p>`;sc.innerHTML=html;sc.classList.add('visible');sc.scrollIntoView({behavior:'smooth',block:'nearest'});}
-function resetAll(){checked={};document.getElementById('auditNotes').value='';document.getElementById('scoreCard').classList.remove('visible');renderQuestions();}
-function exportAudit(){let text=`KI-AUDIT REPORT — Roberts KI Corner\n${'='.repeat(40)}\n\n`;layers.forEach((l,li)=>{const done=l.questions.filter((_,qi)=>checked[`${li}-${qi}`]);const missing=l.questions.filter((_,qi)=>!checked[`${li}-${qi}`]);text+=`## ${l.name}\n`;if(done.length)text+=`✅ Vorhanden:\n${done.map(q=>`  - ${q.text}`).join('\n')}\n`;if(missing.length)text+=`❌ Fehlt:\n${missing.map(q=>`  - ${q.text}`).join('\n')}\n`;text+='\n';});const notes=document.getElementById('auditNotes').value;if(notes)text+=`NOTIZEN:\n${notes}\n`;const blob=new Blob([text],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ki-audit-report.txt';a.click();}
-renderQuestions();
+
+let currentLayer = 0;
+let answers = {}; // key: "layerIdx-qIdx", value: {option, notes}
+
+function getAnswer(li, qi) { return answers[`${li}-${qi}`] || {option:null, notes:''}; }
+function setAnswer(li, qi, field, value) {
+  const key = `${li}-${qi}`;
+  if(!answers[key]) answers[key] = {option:null, notes:''};
+  answers[key][field] = value;
+  updateProgress();
+  renderLayerDots();
+  updateLayerNav();
+}
+
+function countAnswered(li) { return layers[li].questions.filter((_,qi) => getAnswer(li,qi).option !== null).length; }
+function totalAnswered() { return layers.reduce((s,l,li) => s + countAnswered(li), 0); }
+function totalQuestions() { return layers.reduce((s,l) => s + l.questions.length, 0); }
+
+function updateProgress() {
+  const done = totalAnswered(); const total = totalQuestions();
+  document.getElementById('gpFill').style.width = `${(done/total)*100}%`;
+  document.getElementById('gpCount').textContent = `${done} / ${total} Fragen beantwortet`;
+}
+
+function renderLayerDots() {
+  document.getElementById('layerDots').innerHTML = layers.map((l,li) => {
+    const done = countAnswered(li); const total = l.questions.length;
+    const cls = done === total ? 'done' : done > 0 ? 'partial' : '';
+    return `<div class="layer-dot"><div class="layer-dot-circle ${cls}"></div><span>${l.name} ${done}/${total}</span></div>`;
+  }).join('');
+}
+
+function updateLayerNav() {
+  document.getElementById('layerNav').innerHTML = layers.map((l,li) => {
+    const done = countAnswered(li);
+    return `<button class="layer-btn ${li===currentLayer?'active':''}" onclick="showLayer(${li})">
+      ${l.icon} ${l.name} <span class="badge">${done}/${l.questions.length}</span>
+    </button>`;
+  }).join('');
+  document.getElementById('nextBtn').textContent = currentLayer < layers.length-1 ? `${layers[currentLayer+1].icon} ${layers[currentLayer+1].name} →` : '📊 Auswertung';
+}
+
+function showLayer(idx) {
+  currentLayer = idx;
+  updateLayerNav();
+  renderLayer();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function nextLayer() {
+  if(currentLayer < layers.length-1) { showLayer(currentLayer+1); }
+  else { generateReport(); document.getElementById('reportSection').scrollIntoView({behavior:'smooth'}); }
+}
+
+function renderLayer() {
+  const l = layers[currentLayer];
+  const html = `
+    <div class="layer-header">
+      <div class="lh-top"><div class="lh-icon">${l.icon}</div><div><div class="lh-num">${l.num}</div><div class="lh-title">${l.name}</div></div></div>
+      <div class="lh-desc">${l.desc}</div>
+    </div>
+    <div class="questions-list">
+      ${l.questions.map((q,qi) => renderQuestion(currentLayer, qi, q)).join('')}
+    </div>`;
+  document.getElementById('layerContent').innerHTML = html;
+}
+
+function renderQuestion(li, qi, q) {
+  const ans = getAnswer(li, qi);
+  const answered = ans.option !== null;
+  const optColors = ['green','yellow','yellow','red'];
+  return `<div class="q-card ${answered?'answered':''}" id="qcard-${li}-${qi}">
+    <div class="q-card-header" onclick="toggleCard(${li},${qi})">
+      <div class="q-status">${answered?'✓':''}</div>
+      <div class="q-main">
+        <div class="q-meta">
+          <span class="q-cat">${q.cat}</span>
+          <span class="q-type-badge ${q.type}">${q.type==='critical'?'🔴 Kritisch':'Standard'}</span>
+        </div>
+        <div class="q-text">${q.text}</div>
+        ${q.sub?`<div class="q-subtext">${q.sub}</div>`:''}
+      </div>
+      <div class="q-expand-icon">▼</div>
+    </div>
+    <div class="q-body">
+      <div class="q-body-inner">
+        <div class="q-options">
+          ${q.opts.map((opt,oi) => `<button class="q-opt ${ans.option===opt?'selected '+optColors[oi]:''}" onclick="selectOpt(${li},${qi},'${opt}','${optColors[oi]}')">${opt}</button>`).join('')}
+        </div>
+        <div class="q-notes-label">Notizen & Details</div>
+        <textarea class="q-notes" placeholder="${q.placeholder}" onchange="setAnswer(${li},${qi},'notes',this.value)" oninput="setAnswer(${li},${qi},'notes',this.value)">${ans.notes}</textarea>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleCard(li, qi) {
+  const card = document.getElementById(`qcard-${li}-${qi}`);
+  card.classList.toggle('open');
+}
+
+function selectOpt(li, qi, opt, color) {
+  setAnswer(li, qi, 'option', opt);
+  const card = document.getElementById(`qcard-${li}-${qi}`);
+  if(card) {
+    // Update UI
+    card.classList.add('answered');
+    card.querySelector('.q-status').textContent = '✓';
+    card.querySelectorAll('.q-opt').forEach(b => {
+      b.classList.remove('selected','red','yellow','green');
+      if(b.textContent.trim() === opt) b.classList.add('selected', color);
+    });
+    // Auto-open for notes
+    if(!card.classList.contains('open')) card.classList.add('open');
+  }
+}
+
+function generateReport() {
+  const section = document.getElementById('reportSection');
+  const riskMap = {};
+  layers.forEach((l,li) => {
+    l.questions.forEach((q,qi) => {
+      if(q.type==='critical') {
+        const ans = getAnswer(li,qi);
+        if(ans.option === q.opts[q.opts.length-1] || ans.option === q.opts[q.opts.length-2]) {
+          if(!riskMap[l.name]) riskMap[l.name] = [];
+          riskMap[l.name].push(q.text);
+        }
+      }
+    });
+  });
+
+  const layerScores = layers.map((l,li) => {
+    const total = l.questions.length;
+    const scored = l.questions.reduce((s,q,qi) => {
+      const ans = getAnswer(li,qi);
+      if(!ans.option) return s;
+      const idx = q.opts.indexOf(ans.option);
+      return s + Math.max(0, (q.opts.length-1-idx));
+    }, 0);
+    const maxScore = total * (layers[0].questions[0].opts.length-1);
+    const pct = Math.round((scored/maxScore)*100);
+    const status = pct>=70?'green':pct>=40?'yellow':'red';
+    return {name:l.name, icon:l.icon, pct, status, risks: riskMap[l.name]||[]};
+  });
+
+  const criticalRisks = layerScores.filter(s=>s.status==='red');
+  const strengths = layerScores.filter(s=>s.status==='green');
+
+  let html = `<div class="report-title">📊 Gap-Analyse — <span>Audit-Ergebnis</span></div>
+  <div class="report-grid">
+    ${layerScores.map(s=>`
+      <div class="report-card">
+        <div class="rc-header">
+          <span class="rc-name">${s.icon} ${s.name}</span>
+          <span class="rc-score ${s.status}">${s.pct}%</span>
+        </div>
+        <div class="rc-bar-wrap"><div class="rc-bar-fill ${s.status}" style="width:${s.pct}%"></div></div>
+        ${s.risks.length?`<div class="rc-issues"><span>⚠ Kritisch:</span> ${s.risks[0]}</div>`:''}
+      </div>`).join('')}
+  </div>`;
+
+  if(criticalRisks.length) {
+    html += `<div class="report-highlights">
+      <div class="rh-title">🔴 Top-Handlungsfelder</div>
+      ${criticalRisks.map(r=>`<div class="rh-item">→ <strong>${r.name}</strong> (${r.pct}%) — sofortiges Assessment empfohlen</div>`).join('')}
+    </div>`;
+  }
+  if(strengths.length) {
+    html += `<div class="report-highlights">
+      <div class="rh-title">✅ Stärken des Teams</div>
+      ${strengths.map(r=>`<div class="rh-item">✓ <strong>${r.name}</strong> — solide Grundlage vorhanden</div>`).join('')}
+    </div>`;
+  }
+
+  section.innerHTML = html;
+  section.classList.add('visible');
+}
+
+function resetAll() {
+  answers = {};
+  updateProgress(); renderLayerDots(); updateLayerNav(); renderLayer();
+  document.getElementById('reportSection').classList.remove('visible');
+}
+
+function exportAudit() {
+  let text = `KI-AUDIT REPORT v2.0 — Roberts KI Corner\n${'='.repeat(45)}\nDatum: ${new Date().toLocaleDateString('de-DE')}\n\n`;
+  layers.forEach((l,li) => {
+    text += `\n## ${l.num} — ${l.name}\n${'─'.repeat(35)}\n`;
+    l.questions.forEach((q,qi) => {
+      const ans = getAnswer(li,qi);
+      text += `\n### ${q.cat}: ${q.text}\n`;
+      text += `Antwort: ${ans.option || '(nicht beantwortet)'}\n`;
+      if(ans.notes) text += `Notizen: ${ans.notes}\n`;
+    });
+  });
+  const blob = new Blob([text],{type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `ki-audit-${new Date().toISOString().slice(0,10)}.txt`; a.click();
+}
+
+// Init
+updateProgress(); renderLayerDots(); updateLayerNav(); renderLayer();
 </script>
 </body>
 </html>
